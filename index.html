@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Planner - Checklist & Budget Tracker</title>
+    <meta name="description" content="Beautiful wedding checklist and budget tracker to plan your perfect day">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="app-title">💍 Wedding Planner</h1>
+                <p class="app-subtitle">Your dream wedding, perfectly organized</p>
+                <button class="download-pdf-btn" onclick="downloadPDF()">
+                    <span class="btn-icon">📥</span>
+                    Download PDF
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Budget Dashboard Section -->
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2 class="section-title">💰 Budget Dashboard</h2>
+                </div>
+
+                <div class="budget-cards">
+                    <div class="budget-card">
+                        <div class="budget-card-header">
+                            <span class="budget-icon">🎯</span>
+                            <h3>Target Budget</h3>
+                        </div>
+                        <div class="budget-amount" id="targetBudgetDisplay">RM 0.00</div>
+                        <button class="edit-btn" onclick="editTargetBudget()">Edit</button>
+                    </div>
+
+                    <div class="budget-card">
+                        <div class="budget-card-header">
+                            <span class="budget-icon">💵</span>
+                            <h3>Current Savings</h3>
+                        </div>
+                        <div class="budget-amount" id="currentSavingsDisplay">RM 0.00</div>
+                        <button class="edit-btn" onclick="editCurrentSavings()">Edit</button>
+                    </div>
+
+                    <div class="budget-card">
+                        <div class="budget-card-header">
+                            <span class="budget-icon">📊</span>
+                            <h3>Planned Expenses</h3>
+                        </div>
+                        <div class="budget-amount" id="plannedExpensesDisplay">RM 0.00</div>
+                    </div>
+
+                    <div class="budget-card">
+                        <div class="budget-card-header">
+                            <span class="budget-icon">💎</span>
+                            <h3>Remaining Budget</h3>
+                        </div>
+                        <div class="budget-amount" id="remainingBudgetDisplay">RM 0.00</div>
+                    </div>
+                </div>
+
+                <!-- Budget Visualizations -->
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Budget Overview</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="budgetPieChart"></canvas>
+                        </div>
+                        <div class="chart-legend" id="budgetLegend"></div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3 class="chart-title">Savings Progress</h3>
+                        <div class="progress-chart">
+                            <div class="progress-ring-container">
+                                <svg class="progress-ring" width="200" height="200">
+                                    <circle class="progress-ring-circle-bg" cx="100" cy="100" r="80"></circle>
+                                    <circle class="progress-ring-circle" cx="100" cy="100" r="80"
+                                        id="savingsProgressCircle"></circle>
+                                </svg>
+                                <div class="progress-text">
+                                    <span class="progress-percentage" id="savingsPercentage">0%</span>
+                                    <span class="progress-label">Saved</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Checklist Section -->
+            <section class="checklist-section">
+                <div class="section-header">
+                    <h2 class="section-title">✅ Wedding Checklist</h2>
+                    <div class="checklist-stats">
+                        <span class="stat-item">
+                            <span class="stat-value" id="completedCount">0</span>
+                            <span class="stat-label">Completed</span>
+                        </span>
+                        <span class="stat-divider">/</span>
+                        <span class="stat-item">
+                            <span class="stat-value" id="totalCount">0</span>
+                            <span class="stat-label">Total</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Progress Chart -->
+                <div class="progress-section">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Completion Progress</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="completionPieChart"></canvas>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar">
+                                <div class="progress-bar-fill" id="progressBarFill"></div>
+                            </div>
+                            <span class="progress-percentage-text" id="completionPercentage">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add New Item Form -->
+                <div class="add-item-form">
+                    <h3 class="form-title">Add New Item</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="itemName">Item Name</label>
+                            <input type="text" id="itemName" placeholder="e.g., Wedding Venue" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="itemCategory">Category</label>
+                            <select id="itemCategory" class="form-input">
+                                <option value="Venue">🏛️ Venue</option>
+                                <option value="Catering">🍽️ Catering</option>
+                                <option value="Photography">📸 Photography</option>
+                                <option value="Attire">👗 Attire</option>
+                                <option value="Flowers">💐 Flowers</option>
+                                <option value="Music">🎵 Music</option>
+                                <option value="Decorations">🎨 Decorations</option>
+                                <option value="Invitations">💌 Invitations</option>
+                                <option value="Other">✨ Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemPrice">Price (RM)</label>
+                            <input type="number" id="itemPrice" placeholder="0.00" step="0.01" min="0"
+                                class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="itemPriority">Priority</label>
+                            <select id="itemPriority" class="form-input">
+                                <option value="High">🔴 High</option>
+                                <option value="Medium">🟡 Medium</option>
+                                <option value="Low">🟢 Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="add-btn" onclick="addChecklistItem()">
+                        <span class="btn-icon">+</span>
+                        Add to Checklist
+                    </button>
+                </div>
+
+                <!-- Filter Options -->
+                <div class="filter-section">
+                    <button class="filter-btn active" data-filter="all" onclick="filterItems('all')">All Items</button>
+                    <button class="filter-btn" data-filter="completed"
+                        onclick="filterItems('completed')">Completed</button>
+                    <button class="filter-btn" data-filter="pending" onclick="filterItems('pending')">Pending</button>
+                </div>
+
+                <!-- Checklist Items -->
+                <div class="checklist-items" id="checklistItems">
+                    <!-- Items will be dynamically added here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="budgetModal">
+        <div class="modal-content">
+            <h3 class="modal-title" id="modalTitle">Edit Budget</h3>
+            <div class="form-group">
+                <label for="budgetInput">Amount (RM)</label>
+                <input type="number" id="budgetInput" placeholder="0.00" step="0.01" min="0" class="form-input">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveBudget()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
